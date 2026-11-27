@@ -20,6 +20,8 @@ export type Quack = {
   parentId: string | null;
   deletedAt: Date | null;
   replyCount: number;
+  likeCount?: number;
+  likedByMe?: boolean;
   createdAt: Date;
   updatedAt: Date;
   user?: QuackAuthor;

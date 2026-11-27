@@ -1,7 +1,7 @@
 # Quack likes: agreed acceptance cases
 
 These cases record the product decisions agreed before implementation. They are
-specifications for future tests; no implementation or executable tests are added.
+specifications covered by the acceptance suites and lifecycle regressions.
 API routes, payload field names, and exact success status codes are not prescribed.
 
 ## Rules (unit tests)
@@ -194,3 +194,29 @@ between tests. Each case verifies persisted state as well as the HTTP outcome.
 - **When** they try to open the feed directly.
 - **Then** quacks, like counts, and like controls are not visible; signing in is
   required to access them.
+
+## Deletion lifecycle clarification (2026-11-27)
+
+The product owner chose to delete likes with their quack or account.
+
+### I10 — Delete likes with a quack
+
+- **Given** a quack has likes and another user's reply also has a like.
+- **When** the author deletes the parent quack.
+- **Then** its likes are removed atomically, the parent remains a deleted
+  placeholder, and the other user's reply and its like remain. New likes on the
+  placeholder return 404; its response shows zero likes and no personal liked state.
+
+### I11 — Coordinate deletion with an in-flight like
+
+- **Given** a live quack and two signed-in users.
+- **When** its author deletes it while the other user requests a like.
+- **Then** deletion succeeds; liking either completes before deletion or returns
+  404 afterward. No like remains on the deleted placeholder.
+
+### I12 — Remove likes during account erasure
+
+- **Given** a user owns liked quacks and has liked other users' quacks.
+- **When** their account is erased.
+- **Then** likes on their erased quacks and their likes on surviving quacks are
+  removed. Other users' likes on surviving quacks remain unchanged.

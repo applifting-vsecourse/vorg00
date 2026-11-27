@@ -1,27 +1,25 @@
 # Likes acceptance test coverage
 
-The feature is intentionally unimplemented. Test titles start with their
-[cases.md](../cases.md) ID. Nothing is skipped or marked as an expected failure.
-The only production additions are service methods and HTTP route stubs that throw
-`Error('not implemented')`, their type contracts, and controller registration.
-No Like table, migration, repository implementation, count logic, or UI is added.
+Test titles start with their [cases.md](../cases.md) ID. The original red tests
+are unchanged in the implementation. Nothing in the likes suites is skipped or
+marked as an expected failure. The historical red-phase results are retained below.
 
 ## Contracts selected for the tests
 
 - `PUT /api/quacks/:quackId/like` and `DELETE /api/quacks/:quackId/like`:
   authenticated, explicit like/unlike operations, successful status 200.
 - Feed items expose `likeCount` and `likedByMe`.
-- ADR 0002's future Like table maps to `public.like` with `quackId` and `userId`.
+- ADR 0002's Like table maps to `public.like` with `quackId` and `userId`.
   Integration tests inspect stored rows independently of feed responses. A
   missing table is reported with an assertion before attempting a row query.
 - Like controls have accessible names `Like quack` / `Unlike quack`, expose
   `aria-pressed`, and show a count labelled `Like count`. Errors use an alert.
-  These are test contracts for future implementation, not newly implemented UI.
+  The implementation preserves these original test contracts.
 
 ## Rules: 9 unit tests
 
 File: [likes.service.spec.ts](../apps/backend/src/modules/quack/services/likes.service.spec.ts).
-Only persistence is simulated; the actual LikesService stub is under test.
+Only persistence is simulated; the actual LikesService is under test.
 
 | Case | Test coverage                                                      |
 | ---- | ------------------------------------------------------------------ |
@@ -54,10 +52,15 @@ run in test bodies, including any initial likes needed by a scenario.
 | I8   | Physically delete an existing fixture quack, then expect 404 and no stored like.                                                      |
 | I9   | Read, sign out, verify persisted state, and sign in with a new session; like remains.                                                 |
 
-I8 uses the current schema's physical deletion. The placeholder lifecycle from
-ADR 0001 is still unimplemented and is not introduced by these tests. A future
-placeholder integration needs an additional deletion scenario when that lifecycle
-is available.
+I8 retains its original physical-deletion fixture. The additional
+[likes-lifecycle.int-spec.ts](../apps/backend/src/testing/likes-lifecycle.int-spec.ts)
+covers the product owner's approved cleanup policy:
+
+| Case | Test coverage                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| I10  | Deleting a quack clears its likes, returns a zero-state placeholder, rejects new likes, and preserves replies and their likes.          |
+| I11  | Concurrent deletion and liking leaves no likes on the placeholder, repeated five times.                                                 |
+| I12  | Account deletion removes likes on authored quacks and the account's likes elsewhere, preserving other users' likes on surviving quacks. |
 
 ## Browser: 8 Playwright tests
 
@@ -76,7 +79,7 @@ E1 and E2 do not mock HTTP responses. E3–E5 use real login and quack fixtures 
 intercept like state/responses to deterministically exercise pending, failure,
 retry, and deletion UI behaviour. E6 uses the real authentication redirect.
 
-## Running the red phase
+## Running the suites
 
 With Docker Postgres running:
 
@@ -85,11 +88,11 @@ With Docker Postgres running:
 - `pnpm frontend test:e2e`
 
 Run integration and browser suites sequentially because both use `quacker_test`.
-Expected missing-feature failures are assertions about resolved service results,
+At the red checkpoint, expected missing-feature failures are assertions about resolved service results,
 HTTP status/count/state, or visible like controls. An existing security case such
 as E6 can already pass; it should not be made artificially red.
 
-## Observed local results
+## Historical red-phase results
 
 | Command                         | New likes tests                                                                                                                | Existing tests |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------- |
@@ -102,3 +105,20 @@ compilation, migration, server-startup, authentication-fixture, or hook errors.
 Targeted backend lint and strict type checking of the Playwright file passed.
 Backend test files were type-checked by Jest/ts-jest and ts-node during execution.
 Local logs are retained under `test-results/likes/` (ignored by Git).
+
+## Implementation validation (2026-11-27)
+
+- Backend unit suite: 13 passed. Seven database cases are skipped by ordinary
+  Jest execution and run explicitly in the integration command instead.
+- `pnpm backend test:int`: all seven existing Jest database cases and all 22
+  HTTP integration cases passed (17 original likes, three lifecycle, two feed).
+- Frontend unit suite: seven passed.
+- `pnpm frontend test:e2e`: all 13 passed, including all eight original likes
+  tests and the existing feed, moderation and deletion flows.
+- Backend/frontend lint, frontend type checking, both production builds and
+  formatting checks passed locally.
+
+Validation uses migrated `quacker_test` on isolated Postgres port 5434, never the
+development database. Logs are in ignored `test-results/finish/`. See
+[completion handoff](likes-completion.md) for commit history, the justified legacy
+login-helper port change, and the remote CI/deployment steps still pending.

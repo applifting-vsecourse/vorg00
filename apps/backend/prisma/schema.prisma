@@ -44,6 +44,7 @@ model Quack {
   deletedAt DateTime?
   parent    Quack?  @relation("QuackReplies", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   replies   Quack[] @relation("QuackReplies")
+  likes     Like[]
 
   @@index([parentId, createdAt, id])
   @@index([userId])
@@ -110,6 +111,7 @@ model User {
   accounts        Account[]
   quacks          Quack[]
   pollVotes       PollVote[]
+  likes           Like[]
   role            UserRole  @default(user)
 
   username        String? @db.VarChar(50)
@@ -153,4 +155,16 @@ model PollVote {
   @@index([optionId, pollId])
   @@index([userId])
   @@map("poll_vote")
+}
+
+model Like {
+  quackId   String
+  quack     Quack    @relation(fields: [quackId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([quackId, userId])
+  @@index([userId])
+  @@map("like")
 }

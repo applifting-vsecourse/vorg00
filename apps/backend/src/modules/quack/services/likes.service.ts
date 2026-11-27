@@ -1,6 +1,9 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+
 export type LikeState = { likeCount: number; likedByMe: boolean };
 
-// Persistence boundary for the future service; implementations are not added yet.
+export const LIKES_STORE = Symbol('LIKES_STORE');
+
 export interface LikesStore {
   findQuack(quackId: string): Promise<{ id: string; userId: string } | null>;
   add(quackId: string, userId: string): Promise<void>;
@@ -8,17 +11,21 @@ export interface LikesStore {
   getState(quackId: string, userId: string): Promise<LikeState>;
 }
 
+@Injectable()
 export class LikesService {
-  constructor(readonly store: LikesStore) {}
+  constructor(@Inject(LIKES_STORE) readonly store: LikesStore) {}
 
-  // Parameters define the future contract; the red-phase stub intentionally ignores them.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async like(userId: string, quackId: string): Promise<LikeState> {
-    throw new Error('not implemented');
+    const quack = await this.store.findQuack(quackId);
+    if (!quack) {
+      throw new NotFoundException('Quack is no longer available');
+    }
+    await this.store.add(quackId, userId);
+    return this.store.getState(quackId, userId);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async unlike(userId: string, quackId: string): Promise<LikeState> {
-    throw new Error('not implemented');
+    await this.store.remove(quackId, userId);
+    return this.store.getState(quackId, userId);
   }
 }

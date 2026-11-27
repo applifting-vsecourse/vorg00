@@ -2,8 +2,9 @@
 
 ## Status
 
-Accepted on 2026-11-24. Option 1 selected by the product owner. Implementation,
-schema changes, migrations, and executable tests are pending.
+Accepted on 2026-11-24. Option 1 selected by the product owner. Implemented locally;
+CI publication, merge, and deployment remain pending. Deletion cleanup clarified
+with the product owner on 2026-11-27.
 
 ## Context
 
@@ -19,11 +20,11 @@ request targeting a deleted quack must return 404 without saving a like.
 
 The [current schema](../../apps/backend/prisma/schema.prisma) uses PostgreSQL and
 Prisma, with existing User and Quack identities. PollVote already models one
-user's participation with a composite primary key. There is no likes model or
+user's participation with a composite primary key. At decision time there was no likes model or
 like counter, and no measured need for a stored counter has been established.
 
 [ADR 0001](0001-quack-deletion.md) specifies retained anonymous placeholders for
-deleted quacks; that design is accepted but not yet reflected in the schema.
+deleted quacks; that design is now implemented in the schema.
 An existing Quack row will therefore not necessarily be a valid target for likes.
 
 ## Decision
@@ -47,18 +48,25 @@ Do not rely on an application-level check followed by an unprotected insert to
 prevent duplicates. Other failures, such as a missing target, must not be treated
 as duplicate-like success.
 
-Coordinate target validation and insertion with quack deletion. Once the
-placeholder design is implemented, reject logically deleted targets as well as
+Coordinate target validation and insertion with quack deletion. Reject
+logically deleted targets as well as
 missing rows. A foreign key alone cannot enforce this because a placeholder
 retains its ID. The lifecycle operations must use a consistent transaction and
 locking strategy so deletion cannot slip between validation and insertion.
 
-This decision selects storage and counting; it does not introduce an audit log,
-real-time updates, new API route names, or a new deletion-retention policy.
-Whether existing likes are erased or retained when a quack becomes a placeholder,
-and the account-deletion cleanup policy for likes, require explicit lifecycle
-decisions before those deletion paths are integrated. They must remain compatible
-with ADR 0001 and must not expose deleted content through likes.
+The product owner selected deletion of likes with their quack or account on
+2026-11-27. Quack deletion removes its likes in the same transaction as content
+erasure, while retaining other authors' replies and those replies' likes. Account
+cleanup removes likes on the account's erased quacks and cascades removal of that
+user's likes on surviving quacks. Other users' likes on surviving quacks remain.
+No like activity is exposed on placeholders. This extends ADR 0001's cleanup
+workflow without changing its retained identities or reply structure.
+
+Like insertion locks the actor's user row before locking and checking the target
+quack, matching account cleanup's lock order. Deletion and insertion serialize on
+the target row: if deletion wins, liking returns 404; if liking wins, subsequent
+deletion removes it. Unlike also takes the target lock. This does not introduce an
+audit log or real-time updates.
 
 ## Options considered
 
@@ -78,7 +86,7 @@ with ADR 0001 and must not expose deleted content through likes.
   checks. Keep queries bounded to the quacks being returned and measure query
   plans and latency before introducing stored counts. An index supports these
   reads but does not make counting arbitrarily many likes free.
-- **Testing:** Future tests must cover real database uniqueness, simultaneous
+- **Testing:** Tests cover real database uniqueness, simultaneous
   likes, repeated unlikes, ownership, persistence, and deleted-target races, in
   addition to the unit and browser behaviour in cases.md.
 - **Migration:** Existing quacks start with no Like rows and therefore count 0.
