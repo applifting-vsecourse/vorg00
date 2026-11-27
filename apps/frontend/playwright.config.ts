@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "pnpm backend test:db && pnpm backend exec ts-node -r tsconfig-paths/register src/main.ts",
+        "pnpm backend test:db && pnpm backend seed && pnpm backend exec ts-node -r tsconfig-paths/register src/main.ts",
       cwd: "../..",
       url: "http://localhost:4051/api",
       reuseExistingServer: !process.env.CI,
@@ -31,6 +31,8 @@ export default defineConfig({
         BACKEND_URL: "http://localhost:4051",
         FRONTEND_URL: "http://localhost:3051",
         PORT: "4051",
+        SUPERADMIN_EMAIL: "admin@example.com",
+        SUPERADMIN_PASSWORD: "adminpassword",
         RESEND_API_KEY: "",
         SMTP_HOST: "",
         SMTP_USERNAME: "",

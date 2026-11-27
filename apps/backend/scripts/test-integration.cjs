@@ -4,6 +4,7 @@ const { testDatabaseUrl, prepareDatabase } = require('./test-database.cjs');
 
 async function main() {
   process.env.DATABASE_URL = testDatabaseUrl();
+  process.env.TEST_DATABASE_URL = process.env.DATABASE_URL;
   Object.assign(process.env, {
     NODE_ENV: 'test',
     BETTER_AUTH_SECRET: 'integration-test-secret-at-least-32-characters',
@@ -27,6 +28,19 @@ async function main() {
   run([process.env.npm_execpath, 'exec', 'prisma', 'migrate', 'deploy']);
   run([process.env.npm_execpath, 'exec', 'prisma', 'generate']);
   if (process.argv.includes('--prepare-only')) return;
+  // Main also contains database-backed Jest tests. Run them against this same
+  // guarded database, before the HTTP suites clean all application tables.
+  const legacyFiles = globSync('src/**/*.integration.spec.ts');
+  if (legacyFiles.length) {
+    run([
+      process.env.npm_execpath,
+      'exec',
+      'jest',
+      '--runInBand',
+      '--runTestsByPath',
+      ...legacyFiles,
+    ]);
+  }
   const files = globSync('src/**/*.int-spec.ts');
   if (!files.length) throw new Error('No integration tests found');
   run([
