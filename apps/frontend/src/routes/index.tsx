@@ -19,6 +19,11 @@ export const Route = createFileRoute("/")({
 const SAMPLE_QUACKS: Quack[] = [
   {
     id: "sample-1",
+    parentId: null,
+    deleted: false,
+    replyCount: 0,
+    canReply: false,
+    canDelete: false,
     text: "me: throws one crumb into the pond\nducks: assemble like the Avengers\ni fear i may have started something",
     userId: "sample-user-1",
     createdAt: new Date("2026-09-22T09:12:00"),
@@ -26,6 +31,11 @@ const SAMPLE_QUACKS: Quack[] = [
   },
   {
     id: "sample-2",
+    parentId: null,
+    deleted: false,
+    replyCount: 0,
+    canReply: false,
+    canDelete: false,
     text: "If ducks wore pants, would they wear them on their legs or over their whole lower half like a cape?\nAsking for a friend. A feathery friend.",
     userId: "sample-user-2",
     createdAt: new Date("2026-09-22T08:40:00"),
@@ -45,9 +55,7 @@ function LandingPage() {
           <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
             Say it in a few words.
           </h1>
-          <h2 className="mt-2 text-lg text-muted-foreground sm:text-xl">
-            Gheorghe
-          </h2>
+          <h2 className="mt-2 text-lg text-muted-foreground sm:text-xl">Gheorghe</h2>
           <p className="mx-auto mt-4 max-w-md text-lg text-pretty text-muted-foreground">
             Quacker is a tiny social network for short messages. Post a quack, read what everyone
             else is up to.
@@ -98,6 +106,7 @@ function LandingPage() {
               <QuackItem
                 key={quack.id}
                 quack={quack}
+                isPreview
               />
             ))}
           </div>

@@ -22,14 +22,30 @@ enum UserRole {
   @@map("user_role")
 }
 
-model Quack {
-  id        String   @id @default(cuid())
-  text      String   @db.Text
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+enum QuackMood {
+  happy
+  sad
+  angry
+  silly
 
+  @@map("quack_mood")
+}
+
+model Quack {
+  id        String     @id @default(cuid())
+  text      String?    @db.Text
+  mood      QuackMood?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  userId    String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  poll      Poll?
+  parentId  String?
+  deletedAt DateTime?
+  parent    Quack?  @relation("QuackReplies", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  replies   Quack[] @relation("QuackReplies")
+
+  @@index([parentId, createdAt, id])
   @@index([userId])
   @@map("quack")
 }
@@ -93,12 +109,48 @@ model User {
   sessions        Session[]
   accounts        Account[]
   quacks          Quack[]
+  pollVotes       PollVote[]
   role            UserRole  @default(user)
 
   username        String? @db.VarChar(50)
   displayUsername String? @db.VarChar(50)
+  bio             String? @db.VarChar(160)
+  defaultMood     QuackMood?
 
   @@unique([email])
   @@unique([username])
   @@map("user")
+}
+
+model Poll {
+  quackId String @id
+  quack Quack @relation(fields: [quackId], references: [id], onDelete: Cascade)
+  options PollOption[]
+  votes PollVote[]
+  @@map("poll")
+}
+
+model PollOption {
+  id String @id @default(cuid())
+  pollId String
+  label String @db.VarChar(80)
+  position Int
+  poll Poll @relation(fields: [pollId], references: [quackId], onDelete: Cascade)
+  votes PollVote[]
+  @@unique([pollId, position])
+  @@unique([id, pollId])
+  @@map("poll_option")
+}
+
+model PollVote {
+  pollId String
+  userId String
+  optionId String
+  poll Poll @relation(fields: [pollId], references: [quackId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [optionId, pollId], references: [id, pollId], onDelete: Cascade)
+  @@id([pollId, userId])
+  @@index([optionId, pollId])
+  @@index([userId])
+  @@map("poll_vote")
 }
