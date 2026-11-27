@@ -14,6 +14,18 @@ Nothing from this completion branch has been pushed.
 - The subsequent implementation retains the three original likes test files
   byte-for-byte in Git. Additional lifecycle tests cover approved cases I10–I12.
 
+The green implementation is `21027dd`. Demonstration commit `820bf21` rewrites
+one existing unit-test title: all four tests still pass, but the changed-test
+checker exits 1 and names the file. That demonstration is reverted in the next
+commit; comparing the restored tree to `21027dd` passes the checker. Six checker
+self-tests also pass (additions, rewrite, deletion, rename, non-test changes,
+and base-only changes). The real PR comparison still flags the justified login
+helper port correction below.
+
+`pnpm check-all` passes. Database integration passes 29 tests (seven existing Jest
+cases and 22 HTTP cases); Playwright passes all 13 tests. The original likes tests
+are unchanged. See [coverage](likes-test-coverage.md) for the case mapping.
+
 The red baseline is available for a separate push and CI run before publishing
 the implementation. Local red logs are evidence of local execution only; no
 remote red or green CI result is claimed.
