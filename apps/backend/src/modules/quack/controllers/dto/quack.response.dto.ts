@@ -23,6 +23,8 @@ export class QuackResponseDto {
   @ApiProperty() replyCount!: number;
   @ApiProperty() canReply!: boolean;
   @ApiProperty() canDelete!: boolean;
+  @ApiProperty() likeCount!: number;
+  @ApiProperty() likedByMe!: boolean;
 
   static fromDomain(quack: Quack, actor: Identity): QuackResponseDto {
     const deleted = quack.deletedAt !== null;
@@ -33,6 +35,8 @@ export class QuackResponseDto {
       parentId: quack.parentId,
       deleted,
       replyCount: quack.replyCount,
+      likeCount: deleted ? 0 : (quack.likeCount ?? 0),
+      likedByMe: !deleted && (quack.likedByMe ?? false),
       text: deleted ? null : quack.text,
       userId: deleted ? null : quack.userId,
       createdAt: deleted ? null : quack.createdAt,

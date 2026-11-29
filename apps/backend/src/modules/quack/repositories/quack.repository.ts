@@ -17,6 +17,8 @@ import {
 const includeForViewer = (viewerId?: string) =>
   ({
     user: true,
+    _count: { select: { likes: true } },
+    likes: { where: { userId: viewerId ?? '' }, select: { userId: true } },
     poll: {
       include: {
         options: {
@@ -52,13 +54,20 @@ const mapPoll = (poll?: LoadedPoll | null): Quack['poll'] => {
 };
 
 const mapPrismaQuackToDomain = (
-  quack: PrismaQuack & { user?: PrismaUser | null; poll?: LoadedPoll | null },
+  quack: PrismaQuack & {
+    user?: PrismaUser | null;
+    poll?: LoadedPoll | null;
+    _count?: { likes: number };
+    likes?: { userId: string }[];
+  },
   replyCount = 0,
 ): Quack => ({
   id: quack.id,
   parentId: quack.parentId,
   deletedAt: quack.deletedAt,
   replyCount,
+  likeCount: quack.deletedAt ? 0 : (quack._count?.likes ?? 0),
+  likedByMe: !quack.deletedAt && !!quack.likes?.length,
   text: quack.text,
   mood: quack.mood,
   poll: mapPoll(quack.poll),
@@ -277,6 +286,7 @@ export class QuackRepository {
           'Only the author or an administrator can delete this quack.',
         );
       await tx.poll.deleteMany({ where: { quackId: id } });
+      await tx.like.deleteMany({ where: { quackId: id } });
       await tx.quack.update({
         where: { id },
         data: { text: null, userId: null, mood: null, deletedAt: new Date() },
@@ -290,6 +300,7 @@ export class QuackRepository {
       await tx.$queryRaw`SELECT id FROM "user" WHERE id = ${userId} FOR UPDATE`;
       await tx.$queryRaw`SELECT id FROM quack WHERE "userId" = ${userId} ORDER BY id FOR UPDATE`;
       await tx.poll.deleteMany({ where: { quack: { userId } } });
+      await tx.like.deleteMany({ where: { quack: { userId } } });
       await tx.quack.updateMany({
         where: { userId },
         data: { text: null, userId: null, mood: null, deletedAt: new Date() },

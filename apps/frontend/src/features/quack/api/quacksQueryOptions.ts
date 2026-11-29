@@ -12,7 +12,13 @@ export const quacksQueryOptions = (input = "", scope: "all" | "mine" = "all") =>
     queryFn: async ({ signal }) =>
       quacksSchema.parse(
         await api
-          .get("quacks", { signal, searchParams: { scope, ...(search ? { q: search } : {}) } })
+          .get("quacks", {
+            signal,
+            searchParams: {
+              ...(scope === "mine" ? { scope } : {}),
+              ...(search ? { q: search } : {}),
+            },
+          })
           .json(),
       ),
   })

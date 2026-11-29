@@ -9,6 +9,7 @@ import type { Quack } from "@/features/quack/api/quackSchemas"
 import { repliesQueryOptions } from "@/features/quack/api/repliesQueryOptions"
 import { DeleteQuack } from "@/features/quack/components/DeleteQuack"
 import { PollCard } from "@/features/quack/components/PollCard"
+import { QuackLike } from "@/features/quack/components/QuackLike"
 import { ReplyForm } from "@/features/quack/components/ReplyForm"
 import { UsersName } from "@/features/quack/components/UsersName"
 import { UsersUserName } from "@/features/quack/components/UsersUserName"
@@ -71,6 +72,7 @@ export function QuackItem({
                 {quack.canDelete ? <DeleteQuack quackId={quack.id} /> : null}
               </div>
               <p className="text-sm break-words whitespace-pre-line">{quack.text}</p>
+              <QuackLike quack={quack} />
               {quack.poll ? (
                 <PollCard
                   quackId={quack.id}

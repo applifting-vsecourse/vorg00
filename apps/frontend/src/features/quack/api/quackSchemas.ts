@@ -24,6 +24,8 @@ export const quackSchema = z.object({
   parentId: z.string().nullable(),
   deleted: z.boolean(),
   replyCount: z.number().int().nonnegative(),
+  likeCount: z.number().int().nonnegative().optional(),
+  likedByMe: z.boolean().optional(),
   canReply: z.boolean(),
   canDelete: z.boolean(),
   mood: quackMoodSchema.nullish(),
@@ -36,3 +38,9 @@ export const quackSchema = z.object({
 export const quacksSchema = z.array(quackSchema)
 
 export type Quack = z.infer<typeof quackSchema>
+
+export const likeStateSchema = z.object({
+  likeCount: z.number().int().nonnegative(),
+  likedByMe: z.boolean(),
+})
+export type LikeState = z.infer<typeof likeStateSchema>
