@@ -2,7 +2,8 @@
 
 Work is isolated on `codex/likes-finish`, reconciled with main at `a2f4aae`.
 The original workspace and its uncommitted Neon implementation are preserved.
-Nothing from this completion branch has been pushed.
+The completion branch is published in [PR #10](https://github.com/applifting-vsecourse/vorg00/pull/10).
+The user authorized pushing and running CI on 2026-11-29, stopping before merge.
 
 ## Test-first history
 
@@ -26,9 +27,11 @@ helper port correction below.
 cases and 22 HTTP cases); Playwright passes all 13 tests. The original likes tests
 are unchanged. See [coverage](likes-test-coverage.md) for the case mapping.
 
-The red baseline is available for a separate push and CI run before publishing
-the implementation. Local red logs are evidence of local execution only; no
-remote red or green CI result is claimed.
+The red baseline was pushed separately. Its [CI run](https://github.com/applifting-vsecourse/vorg00/actions/runs/46277449207)
+records missing-feature assertion failures in unit and API tests. It also revealed
+an unrelated `test-changes` setup failure: setup-node attempted to cache pnpm in
+a job that needs only Node. Commit `c487fe7` disables package-manager caching only
+in that job. Implementation and gate-demonstration runs follow this red evidence.
 
 ## Explanation to include in the PR
 
@@ -46,11 +49,12 @@ at their defaults, preserving the existing `/api/quacks` request contract.
 
 ## Remaining remote steps
 
-These await permission to push; the earlier instruction was “do not push yet”.
+Pushing and running CI are authorized. Merge and deployment remain pending.
 
-1. Publish the red baseline and retain its failed CI run, then publish the green
-   implementation and retain passing verify, integration and browser runs.
-2. Include the helper-change explanation above in the PR. Demonstrate the
+1. Retain the red, implementation and deliberate-test-rewrite CI runs.
+2. Include the helper-change explanation above in the PR. The GitHub connector
+   cannot edit the PR description (403), so the explanation must be pasted manually.
+   Demonstrate the
    advisory changed-test failure and keep it out of required status checks in
    repository branch protection/rulesets (YAML alone cannot configure this).
 3. Review and merge, verify deployment and its live URL.
@@ -59,3 +63,15 @@ These await permission to push; the earlier instruction was “do not push yet�
 
 Posting to Teams also needs explicit authorization. No merge, deployment,
 repository protection change, or message has been performed here.
+
+## Teams message
+
+Post in the Seminars channel only after merging and verifying deployment:
+
+```text
+Live app: https://vorg00.vsepractical.applifting.dev
+Likes PR: https://github.com/applifting-vsecourse/vorg00/pull/10
+```
+
+The live URL responded HTTP 200 on 2026-11-29; this does not establish that the
+unmerged likes implementation is deployed.
