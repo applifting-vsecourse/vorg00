@@ -148,6 +148,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Allow only added lines in tests
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
